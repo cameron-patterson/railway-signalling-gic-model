@@ -604,7 +604,7 @@ def model_test_track(block_length=None, block_bearing=None, axle_pos_a=None, axl
     if block_length is None:
         block_length = 0.8
     if block_bearing is None:
-        block_length = np.deg2rad(90)
+        block_bearing = np.deg2rad(90)
     if axle_pos_a is None:  # Check if 'a' direction axles are specified, if not, default to empty list
         axle_pos_a = []
     if axle_pos_b is None:  # Check if 'b' direction axles are specified, if not, default to empty list
@@ -614,7 +614,7 @@ def model_test_track(block_length=None, block_bearing=None, axle_pos_a=None, axl
     i_power = kwargs.get('i_power', 10/7.2)  # Track circuit power supply equivalent current source (amps); optional kwarg
     y_power = 1/7.2  # Track circuit power supply admittance (siemens)
     y_cb = 1/1e-3  # Cross bond admittance (siemens)
-    y_axle = 1/251e-4  # Axle admittance (siemens)
+    y_axle = (1/251e-4)*6  # Axle admittance (siemens)
     relay_type = kwargs.get('relay_type', 'BR939A')  # Check if relay type is specified, if not, default to BR939A; optional kwarg
     relays_admittances = {  # Track circuit relay admittances (siemens) depending on relay type
         'BR939A': 1 / 20,
@@ -897,6 +897,21 @@ def model_test_track(block_length=None, block_bearing=None, axle_pos_a=None, axl
 
     i_relays_a = v_relay_a * y_relay
     i_relays_b = v_relay_b * y_relay
+
+    irel = (v_relay_bottom_node_a[49] - v_relay_top_node_a[49]) * y_relay
+    ipow = (v_matrix[node_locs_power_sig_a[0]] - v_matrix[node_locs_power_trac_a[0]]) * y_power
+    if len(node_locs_axle_sig_a) > 0:
+        iax = (v_matrix[node_locs_axle_trac_a[0]] - v_matrix[node_locs_axle_sig_a[0]]) * y_axle
+        itl = (v_matrix[node_locs_axle_trac_a[0]] - v_matrix[node_locs_relay_trac_a[49]]) * ye_trac_a[49]
+        itr = (v_matrix[node_locs_power_trac_a[49]] - v_matrix[node_locs_axle_trac_a[0]]) * ye_trac_a[50]
+        isl = (v_matrix[node_locs_relay_sig_a[49]] - v_matrix[node_locs_axle_sig_a[0]]) * ye_sig_a[98]
+        isr = (v_matrix[node_locs_axle_sig_a[0]] - v_matrix[node_locs_power_sig_a[49]]) * ye_sig_a[99]
+    else:
+        itrac = (v_matrix[node_locs_power_trac_a[49]] - v_matrix[node_locs_relay_trac_a[49]]) * ye_trac_a[49]
+        isig = (v_matrix[node_locs_relay_sig_a[49]] - v_matrix[node_locs_power_sig_a[49]]) * ye_sig_a[98]
+
+    plt.plot(v_matrix, '.')
+    plt.show()
 
     return {
         'i_relays_a': i_relays_a,

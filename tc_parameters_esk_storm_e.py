@@ -1,5 +1,4 @@
-from datetime import datetime
-
+import datetime as dt
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -54,9 +53,9 @@ order2 = np.argsort(t2)
 ia2 = ia2[order2]
 t2 = t2[order2]
 
-ax0.plot(bx[1280:1340], color='cornflowerblue', label=r'$B_{x}$ (north-south)', zorder=5)
+ax0.plot(bx[1280:1340], color='cornflowerblue', label=r'$B_{x}$ (northward)', zorder=5)
 
-ax1.plot(ey[75, 1280:1340].T/100, color='goldenrod', label=r'$10 \times E_{y}$ (east-west)', zorder=5)
+ax1.plot(ey[75, 1280:1340].T/100, color='goldenrod', label=r'$10 \times E_{y}$ (eastward)', zorder=5)
 
 ax2.plot(t1[:25], ia1[:25], color='lightgrey', linestyle='-', label='No misoperation', zorder=5)
 ax2.plot(t1[24:30], ia1[24:30], color='limegreen', linestyle='-', label='Wrong-side failure', zorder=5)
@@ -78,15 +77,22 @@ ax3.plot(t2[29:52], ia2[29:52], color='lightgrey', linestyle='-', zorder=5)
 ax3.plot(t2[51:54], ia2[51:54], color='red', linestyle='-', zorder=5)
 ax3.plot(t2[53:], ia2[53:], color='lightgrey', linestyle='-', zorder=5)
 
+style1 = ':'
 style2 = '--'
-ax2.axhline(0.055, color='tomato', linestyle=style2, label='Drop-out current', zorder=4)
-ax2.axhline(-0.055, color='tomato', linestyle=style2, zorder=4)
+ax2.axhline(0.055, color='tomato', linestyle=style1, label='Drop-out current', zorder=4)
+ax2.axhline(-0.055, color='tomato', linestyle=style1, zorder=4)
 ax2.axhline(0.081, color='green', linestyle=style2, label='Pick-up current', zorder=4)
 ax2.axhline(-0.081, color='green', linestyle=style2, zorder=4)
-ax3.axhline(0.055, color='tomato', linestyle=style2, label='Drop-out current', zorder=4)
-ax3.axhline(-0.055, color='tomato', linestyle=style2, zorder=4)
+ax3.axhline(0.055, color='tomato', linestyle=style1, label='Drop-out current', zorder=4)
+ax3.axhline(-0.055, color='tomato', linestyle=style1, zorder=4)
 ax3.axhline(0.081, color='green', linestyle=style2, label='Pick-up current', zorder=4)
 ax3.axhline(-0.081, color='green', linestyle=style2, zorder=4)
+
+text_x = 0.03
+ax0.text(text_x, 0.9, "(a)", transform=ax0.transAxes, horizontalalignment='center', verticalalignment='center')
+ax1.text(text_x, 0.9, "(b)", transform=ax1.transAxes, horizontalalignment='center', verticalalignment='center')
+ax2.text(text_x, 0.9, "(c)", transform=ax2.transAxes, horizontalalignment='center', verticalalignment='center')
+ax3.text(text_x, 0.9, "(d)", transform=ax3.transAxes, horizontalalignment='center', verticalalignment='center')
 
 ax0.set_xlim(0, 59)
 ax1.set_xlim(0, 59)
@@ -102,9 +108,10 @@ ax0.set_yticks([-2500, -2000, -1500, -1000, -500, 0])
 ax2.set_yticks([-0.4, -0.2, 0, 0.2, 0.4])
 ax3.set_yticks([-0.4, -0.2, 0, 0.2, 0.4])
 
-ax0.tick_params(labelbottom=False)
-ax1.tick_params(labelbottom=False)
-ax2.tick_params(labelbottom=False)
+ax0.tick_params(labelbottom=False, which='both', direction='in')
+ax1.tick_params(labelbottom=False, which='both', direction='in')
+ax2.tick_params(labelbottom=False, which='both', direction='in')
+ax3.tick_params(which='both', direction='in')
 ax0.sharex(ax3)
 ax1.sharex(ax3)
 ax2.sharex(ax3)
@@ -121,10 +128,13 @@ ax1.set_ylabel('Electric field\nstrength\n(V/km)')
 ax2.set_ylabel('Occupied\nrelay current\n(A)')
 ax3.set_ylabel('Unoccupied\nrelay current\n(A)')
 
-ax0.legend(loc='lower left')
-ax1.legend(loc='upper left')
+ax0.legend(loc='lower right')
+ax1.legend(loc='upper right')
 ax2.legend(loc='lower center', ncols=4)
 ax3.legend(loc='lower center', ncols=4)
+
+ax2.axvspan(32.56, 38.46, color="limegreen", alpha=0.1)
+ax3.axvspan(48.99, 49.84, color="tomato", alpha=0.1)
 
 fig.align_ylabels(axes)
 

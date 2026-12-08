@@ -558,6 +558,7 @@ def thresholds_rs_dif(sec):
     ax0 = fig.add_subplot(gs[0])
     ax1 = fig.add_subplot(gs[1])
     ax2 = fig.add_subplot(gs[2])
+    axs = [ax0, ax1, ax2]
 
     data = np.load(f'data/rail_data/{sec}/{sec}_distances_bearings.npz')
     block_bearings = np.rad2deg(data['bearings'])
@@ -669,15 +670,17 @@ def thresholds_rs_dif(sec):
 
     ax0.legend(loc='upper center', ncol=2)
     ax2.set_xlabel('Track circuit number')
-    ax2.set_ylabel('Block orientation\n($^\circ$)', multialignment='center')
+    ax2.set_ylabel('Block orientation change\n($^\circ$)', multialignment='center')
     ax0.set_ylabel('Misoperation E\n(V $\mathregular{km^{-1}}$)', multialignment='center')
     ax1.set_ylabel('E difference\n(V $\mathregular{km^{-1}}$)', multialignment='center')
     ax0.set_xticks([])
     ax1.grid(axis='x', color='black', alpha=0.5, zorder=1)
     ax2.grid(axis='x', color='black', alpha=0.5, zorder=1)
 
+    fig.align_ylabels(axs)
+
     plt.savefig(f'plots/resistivity_paper/6. thresholds_rs_dif_{sec}.pdf')
-    #plt.show()
+    plt.show()
 
 
 def thresholds_ws_dif(sec):
@@ -687,6 +690,8 @@ def thresholds_ws_dif(sec):
     gs = GridSpec(2, 1)
     ax0 = fig.add_subplot(gs[0])
     ax1 = fig.add_subplot(gs[1])
+    axs = [ax0, ax1]
+    fig.align_ylabels(axs)
 
     data = np.load(f'data/rail_data/{sec}/{sec}_distances_bearings.npz')
     block_bearings = np.rad2deg(data['bearings'])
@@ -807,7 +812,7 @@ def thresholds_ws_dif(sec):
     ax1.grid(zorder=1, color='black', alpha=0.5, axis='x')
 
     plt.savefig(f'plots/resistivity_paper/10. thresholds_ws_dif_{sec}.pdf')
-    #plt.show()
+    plt.show()
 
 
 def thresholds_rs_solo(sec):
@@ -1136,6 +1141,6 @@ for line in ['glasgow_edinburgh_falkirk', 'east_coast_main_line', 'west_coast_ma
 #     thresholds_rs(line)
 #     thresholds_ws(line)
      thresholds_rs_dif(line)
-     thresholds_ws_dif(line)
+#     thresholds_ws_dif(line)
 #     thresholds_rs_solo(line)
 #     thresholds_ws_solo(line)

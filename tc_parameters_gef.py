@@ -127,7 +127,7 @@ def trac_parallel_admittance_merged():
     plt.show()
 
 
-#block_length_ordered()
+block_length_ordered()
 #sig_parallel_admittance()
 #sig_parallel_admittance_one()
 #trac_parallel_admittance_one()
