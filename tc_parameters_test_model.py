@@ -72,7 +72,7 @@ def block_length_thresholds():
     ax0.plot(length_thresholds, misoperation_e, color='red')
     ax0.set_xlim(0.5, 3)
     ax0.set_ylim(0, 11)
-    ax0.set_xlabel('Block length (km)')
+    ax0.set_xlabel('Track circuit length (km)')
     ax0.set_ylabel('Right-side failure misoperation E (V/km)')
     ax0.grid(alpha=0.5)
     plt.show()
@@ -349,26 +349,22 @@ def rail_impedance_currents():
     gs = GridSpec(1, 1)
     ax0 = fig.add_subplot(gs[0])
 
-    outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.zeros(len(e_fields)), ey_uniform=e_fields, y_trac=1.6, y_sig=0.1, z_trac=impedances[0], z_sig=impedances[0])
-    ia = outputs['i_relays_a']
     outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.zeros(len(e_fields)), ey_uniform=e_fields, y_trac=1.6, y_sig=0.1, z_trac=impedances[1], z_sig=impedances[1])
     ia_weld = outputs['i_relays_a']
     outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.zeros(len(e_fields)), ey_uniform=e_fields, y_trac=1.6, y_sig=0.1, z_trac=impedances[2], z_sig=impedances[2])
     ia_joint = outputs['i_relays_a']
 
-    ax0.plot(e_fields, ia[50, :], label=f'Model value')
     ax0.plot(e_fields, ia_weld[50, :], label=f'Continuous welded rail')
     ax0.plot(e_fields, ia_joint[50, :], label=f'Jointed rail')
 
-    ax0.set_xlabel('Electric field strength (V/km)')
+    ax0.set_xlabel ('Electric field strength (V/km)')
     ax0.set_ylabel('Relay current (A)')
 
-    ax0.legend()
-
-    ax0.axhline(0.055, color='tomato', linestyle='--')
-    ax0.axhline(-0.055, color='tomato', linestyle='--')
+    ax0.axhline(0.055, color='tomato', linestyle=':', label=f'Drop-out current threshold')
+    ax0.axhline(-0.055, color='tomato', linestyle=':')
 
     ax0.grid(alpha=0.5)
+    ax0.legend()
 
     plt.show()
 
@@ -502,47 +498,6 @@ def orientation_currents_alt():
     plt.show()
 
 
-def signal_rail_leakage_rsws_test():
-    leakages = np.array([0.01, 1])
-    e_fields = np.array([1])
-    i1 = np.empty(len(leakages))
-    i2 = np.empty(len(leakages))
-
-    plt.rcParams['font.size'] = '12'
-    fig = plt.figure(figsize=(10, 6))
-    gs = GridSpec(2, 1)
-    ax0 = fig.add_subplot(gs[0])
-    ax1 = fig.add_subplot(gs[1])
-
-    axles = np.array([50 * 0.8 - 0.2])
-    axles = []
-
-    for j in range(0, len(e_fields)):
-        for i in range(0, len(leakages)):
-            print()
-            print("LEAKAGE:" + str(leakages[i]))
-            outputs = model_test_track(axle_pos_a=axles, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=leakages[i])
-            ia = outputs['i_relays_a']
-            i1[i] = ia[49]
-            i2[i] = ia[50]
-
-        ax0.plot(leakages, i1, label=f'E = {e_fields[j]} V/km')
-        ax1.plot(leakages, i2, label=f'E = {e_fields[j]} V/km')
-
-        ax1.set_xlabel('Signal rail leakage (S/km)')
-        ax1.set_ylabel('Relay current (A)')
-
-        ax0.legend()
-        ax1.legend()
-
-        ax0.axhline(0.055, color='tomato', linestyle='--')
-        ax1.axhline(0.055, color='tomato', linestyle='--')
-        ax0.axhline(-0.055, color='tomato', linestyle='--')
-        ax1.axhline(-0.055, color='tomato', linestyle='--')
-
-    plt.show()
-
-
 #block_length_v_leakage()
 #block_length()
 #e_field_dir()
@@ -550,12 +505,11 @@ def signal_rail_leakage_rsws_test():
 #traction_rail_leakage_two()
 #rail_impedance()
 #rail_impedance_currents()
-#block_length_thresholds()
+
+block_length_thresholds()
 #signal_rail_leakage_thresholds()
 #signal_rail_leakage_currents()
 #traction_rail_leakage_all()
 #orientation()
 #orientation_currents()
 #orientation_currents_alt()
-
-signal_rail_leakage_rsws_test()

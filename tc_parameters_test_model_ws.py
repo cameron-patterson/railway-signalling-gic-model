@@ -56,7 +56,7 @@ def block_length_thresholds_ws():
     #ax0.set_xlim(0.5, 3)
     ax0.set_ylim(-11, 11)
     ax0.set_yticks(np.arange(-10, 11, 2))
-    ax0.set_xlabel('Block length (km)')
+    ax0.set_xlabel('Track circuit length (km)')
     ax0.set_ylabel('Wrong-side failure misoperation E (V/km)')
     ax0.grid(alpha=0.5)
     plt.show()
@@ -257,8 +257,8 @@ def rail_impedance_currents():
 
 #e_by_l()
 #block_length_ws()
-#block_length_thresholds_ws()
+block_length_thresholds_ws()
 #signal_rail_leakage()
 #traction_rail_leakage_all()
-rail_impedance_currents()
+#rail_impedance_currents()
 
