@@ -4,28 +4,7 @@ from models import model_test_track
 import matplotlib.pyplot as plt
 
 
-def block_length_v_leakage():
-    block_lengths = np.arange(0.1, 2.05, 0.05)
-    i1 = np.empty(len(block_lengths))
-
-    plt.rcParams['font.size'] = '12'
-    fig = plt.figure(figsize=(10, 6))
-    gs = GridSpec(1, 1)
-    ax0 = fig.add_subplot(gs[0])
-
-    for i in range(0, len(block_lengths)):
-        outputs = model_test_track(block_length=block_lengths[i], axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([0]), y_trac=1.6, y_sig=0.1)
-        leak = outputs['yg_sig_a']
-        i1[i] = leak[100]
-
-    ax0.plot(block_lengths, i1)
-    ax0.set_xlabel('Block length (km)')
-    ax0.set_ylabel('Total leakage (S)')
-
-    plt.show()
-
-
-def block_length():
+def block_length_currents(trains):
     block_lengths = np.arange(0.1, 3, 0.05)
     e_fields = np.arange(0, 10.1, 2)
     i1 = np.empty(len(block_lengths))
@@ -39,7 +18,12 @@ def block_length():
 
     for j in range(0, len(e_fields)):
         for i in range(0, len(block_lengths)):
-            outputs = model_test_track(block_length=block_lengths[i], axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=0.1)
+            if trains:
+                ax = np.array([49 * 0.8 + block_lengths[i] - 0.01, 49 * 0.8 + block_lengths[i] - 0.01 - 0.0675])
+            else:
+                ax = []
+
+            outputs = model_test_track(block_length=block_lengths[i], axle_pos_a=ax, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=0.1)
             ia = outputs['i_relays_a']
             i1[i] = ia[49]
             i2[i] = ia[50]
@@ -61,7 +45,7 @@ def block_length():
     plt.show()
 
 
-def block_length_thresholds():
+def block_length_thresholds_rs():
     misoperation_e = np.arange(1, 11, 1)
     length_thresholds = np.array([2.94, 1.99, 1.55, 1.28, 1.09, 0.96, 0.85, 0.77, 0.70, 0.64])
 
@@ -74,6 +58,26 @@ def block_length_thresholds():
     ax0.set_ylim(0, 11)
     ax0.set_xlabel('Track circuit length (km)')
     ax0.set_ylabel('Right-side failure misoperation E (V/km)')
+    ax0.grid(alpha=0.5)
+    plt.show()
+
+
+def block_length_thresholds_ws():
+    misoperation_e_1 = np.arange(-10, 0, 1)
+    length_thresholds_1 = np.array([0.210, 0.228, 0.250, 0.280, 0.319, 0.373, 0.456, 0.592, 0.865, 1.693])
+    misoperation_e_2 = np.arange(1, 11, 1)
+    length_thresholds_2 = np.array([1.673, 0.853, 0.582, 0.448, 0.368, 0.314, 0.276, 0.247, 0.224, 0.207])
+
+    plt.rcParams['font.size'] = '12'
+    fig = plt.figure(figsize=(10, 6))
+    gs = GridSpec(1, 1)
+    ax0 = fig.add_subplot(gs[0])
+    ax0.plot(length_thresholds_1, misoperation_e_1, color='green')
+    ax0.plot(length_thresholds_2, misoperation_e_2, color='green')
+    ax0.set_ylim(-11, 11)
+    ax0.set_yticks(np.arange(-10, 11, 2))
+    ax0.set_xlabel('Track circuit length (km)')
+    ax0.set_ylabel('Wrong-side failure misoperation E (V/km)')
     ax0.grid(alpha=0.5)
     plt.show()
 
@@ -143,7 +147,12 @@ def e_field_dir():
     plt.show()
 
 
-def signal_rail_leakage():
+def signal_rail_leakage_currents(trains):
+    if trains:
+        ax = np.array([50 * 0.8 - 0.01, 50 * 0.8 - 0.01 - 0.0675])
+    else:
+        ax = []
+
     leakages = np.arange(0.01, 1, 0.01)
     e_fields = np.arange(0, 10.1, 2)
     i1 = np.empty(len(leakages))
@@ -157,7 +166,7 @@ def signal_rail_leakage():
 
     for j in range(0, len(e_fields)):
         for i in range(0, len(leakages)):
-            outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=leakages[i])
+            outputs = model_test_track(axle_pos_a=ax, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=leakages[i])
             ia = outputs['i_relays_a']
             i1[i] = ia[49]
             i2[i] = ia[50]
@@ -179,7 +188,7 @@ def signal_rail_leakage():
     plt.show()
 
 
-def signal_rail_leakage_thresholds():
+def signal_rail_leakage_thresholds_rs():
     misoperation_e = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10.4])
     signal_leakage_thresholds = np.array([1.324, 0.874, 0.615, 0.449, 0.331, 0.246, 0.18, 0.127, 0.083, 0.048, 0.017, 0.0059])
 
@@ -203,7 +212,7 @@ def signal_rail_leakage_thresholds():
     plt.show()
 
 
-def signal_rail_leakage_currents():
+def signal_rail_leakage_currents_weather_rs():
     e_fields = np.arange(0, 12.1, 0.1)
     ex = np.zeros(len(e_fields))
 
@@ -234,43 +243,12 @@ def signal_rail_leakage_currents():
     plt.show()
 
 
-def traction_rail_leakage_all():
-    leakages = np.arange(1, 9, 0.1)
-    e_fields = np.arange(0, 10.1, 2)
-    i1 = np.empty(len(leakages))
-    i2 = np.empty(len(leakages))
+def traction_rail_leakage_two(trains):
+    if trains:
+        ax = np.array([50 * 0.8 - 0.01, 50 * 0.8 - 0.01 - 0.0675])
+    else:
+        ax = []
 
-    plt.rcParams['font.size'] = '12'
-    fig = plt.figure(figsize=(10, 6))
-    gs = GridSpec(2, 1)
-    ax0 = fig.add_subplot(gs[0])
-    ax1 = fig.add_subplot(gs[1])
-
-    for j in range(0, len(e_fields)):
-        for i in range(0, len(leakages)):
-            outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=leakages[i], y_sig=0.1)
-            ia = outputs['i_relays_a']
-            i1[i] = ia[49]
-            i2[i] = ia[50]
-
-        ax0.plot(leakages, i1, label=f'E = {e_fields[j]} V/km')
-        ax1.plot(leakages, i2, label=f'E = {e_fields[j]} V/km')
-
-        ax0.legend()
-        ax1.legend()
-
-        ax1.set_xlabel('Traction rail parallel admittance (S/km)')
-        ax1.set_ylabel('Relay current (A)')
-
-        ax0.axhline(0.055, color='tomato', linestyle='--')
-        ax1.axhline(0.055, color='tomato', linestyle='--')
-        ax0.axhline(-0.055, color='tomato', linestyle='--')
-        ax1.axhline(-0.055, color='tomato', linestyle='--')
-
-    plt.show()
-
-
-def traction_rail_leakage_two():
     leakages = np.arange(1, 9, 0.1)
     e_fields = np.arange(-10, 10.1, 2.5)
     i1 = np.empty(len(leakages))
@@ -284,7 +262,7 @@ def traction_rail_leakage_two():
 
     for j in range(0, len(e_fields)):
         for i in range(0, len(leakages)):
-            outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac_individual=leakages[i], y_trac=1.6, y_sig=0.1)
+            outputs = model_test_track(axle_pos_a=ax, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac_individual=leakages[i], y_trac=1.6, y_sig=0.1)
             ia = outputs['i_relays_a']
             i1[i] = ia[49]
             i2[i] = ia[50]
@@ -303,9 +281,56 @@ def traction_rail_leakage_two():
     plt.show()
 
 
-def rail_impedance():
+def traction_rail_leakage_all(trains):
+    if trains:
+        ax = np.array([50 * 0.8 - 0.01, 50 * 0.8 - 0.01 - 0.0675])
+    else:
+        ax = []
+
+    leakages = np.arange(1, 9, 0.1)
+    e_fields = np.arange(-10, 10.1, 2)
+    i1 = np.empty(len(leakages))
+    i2 = np.empty(len(leakages))
+
+    plt.rcParams['font.size'] = '12'
+    fig = plt.figure(figsize=(10, 6))
+    gs = GridSpec(2, 1)
+    ax0 = fig.add_subplot(gs[0])
+    ax1 = fig.add_subplot(gs[1])
+
+    for j in range(0, len(e_fields)):
+        for i in range(0, len(leakages)):
+            outputs = model_test_track(axle_pos_a=ax, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=leakages[i], y_sig=0.1)
+            ia = outputs['i_relays_a']
+            i1[i] = ia[49]
+            i2[i] = ia[50]
+
+        ax0.plot(leakages, i1, label=f'E = {e_fields[j]} V/km')
+        ax1.plot(leakages, i2, label=f'E = {e_fields[j]} V/km')
+
+        ax0.legend()
+        ax1.legend()
+
+        ax0.set_xlabel('Traction rail parallel admittance (S/km)')
+        ax0.set_ylabel('Relay current (A)')
+        ax1.set_xlabel('Traction rail parallel admittance (S/km)')
+        ax1.set_ylabel('Relay current (A)')
+
+        ax0.axhline(0.081, color='limegreen', linestyle='--')
+        ax1.axhline(0.055, color='tomato', linestyle='--')
+        ax0.axhline(-0.081, color='limegreen', linestyle='--')
+        ax1.axhline(-0.055, color='tomato', linestyle='--')
+
+    plt.show()
+
+
+def rail_impedance_currents(trains):
+    if trains:
+        ax = np.array([50 * 0.8 - 0.01, 50 * 0.8 - 0.01 - 0.0675])
+    else:
+        ax = []
+
     impedances = np.array([0.0289, 0.035, 0.25])
-    impedances = np.arange(0.025, 0.3, 0.025)
     e_fields = np.arange(0, 10.1, 2)
     i1 = np.empty(len(impedances))
     i2 = np.empty(len(impedances))
@@ -318,7 +343,7 @@ def rail_impedance():
 
     for j in range(0, len(e_fields)):
         for i in range(0, len(impedances)):
-            outputs = model_test_track(axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=0.1, z_trac=impedances[i], z_sig=impedances[i])
+            outputs = model_test_track(axle_pos_a=ax, axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([e_fields[j]]), y_trac=1.6, y_sig=0.1, z_trac=impedances[i], z_sig=impedances[i])
             ia = outputs['i_relays_a']
             i1[i] = ia[49]
             i2[i] = ia[50]
@@ -340,7 +365,7 @@ def rail_impedance():
     plt.show()
 
 
-def rail_impedance_currents():
+def rail_impedance_types():
     impedances = np.array([0.0289, 0.035, 0.25])
     e_fields = np.arange(6, 10.1, 0.01)
 
@@ -357,7 +382,7 @@ def rail_impedance_currents():
     ax0.plot(e_fields, ia_weld[50, :], label=f'Continuous welded rail')
     ax0.plot(e_fields, ia_joint[50, :], label=f'Jointed rail')
 
-    ax0.set_xlabel ('Electric field strength (V/km)')
+    ax0.set_xlabel('Electric field strength (V/km)')
     ax0.set_ylabel('Relay current (A)')
 
     ax0.axhline(0.055, color='tomato', linestyle=':', label=f'Drop-out current threshold')
@@ -367,149 +392,3 @@ def rail_impedance_currents():
     ax0.legend()
 
     plt.show()
-
-
-def orientation():
-    outputs = model_test_track(block_bearing=np.array([0]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([10]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    i1 = ia[49]
-    i2 = ia[50]
-    #v = outputs['v_matrix']
-
-    plt.plot(ia, '.')
-    #plt.plot(v)
-
-    plt.show()
-
-
-def orientation_currents():
-    plt.rcParams['font.size'] = '12'
-    fig = plt.figure(figsize=(10, 6))
-    gs = GridSpec(2, 1)
-    ax0 = fig.add_subplot(gs[0])
-    ax1 = fig.add_subplot(gs[1])
-
-    e_fields = np.arange(-10, 10.1, 0.1)
-    angles = np.array([0, 45, 90, 135, 180, 225, 315])
-    for i in range(0, len(angles)):
-        outputs = model_test_track(block_bearing=np.array([np.deg2rad(angles[i])]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.zeros(len(e_fields)), ey_uniform=e_fields, y_trac=1.6)
-        ia = outputs['i_relays_a']
-        i49 = ia[49, :]
-        i50 = ia[50, :]
-        ax0.plot(e_fields, i49, label=f'{angles[i]} degrees')
-        ax1.plot(e_fields, i50, label=f'{angles[i]} degrees')
-
-    ax0.legend()
-    ax1.legend()
-
-    ax0.axhline(0.055, color='tomato', linestyle='--')
-    ax0.axhline(-0.055, color='tomato', linestyle='--')
-    ax1.axhline(0.055, color='tomato', linestyle='--')
-    ax1.axhline(-0.055, color='tomato', linestyle='--')
-
-    plt.show()
-
-
-def orientation_currents_alt():
-    plt.rcParams['font.size'] = '12'
-    fig = plt.figure(figsize=(10, 6))
-    gs = GridSpec(3, 4, hspace=0, wspace=0)
-    ax0 = fig.add_subplot(gs[0, :-1])
-    ax1 = fig.add_subplot(gs[1, :-1])
-    ax2 = fig.add_subplot(gs[2, :-1])
-    ax3 = fig.add_subplot(gs[0, -1])
-    ax4 = fig.add_subplot(gs[1, -1])
-    ax5 = fig.add_subplot(gs[2, -1])
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(90)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([0]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax0.plot(ia, '.', label='E = 0 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(45)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([0]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax1.plot(ia, '.', label='E = 0 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(0)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([0]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax2.plot(ia, '.', label='E = 0 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(90)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([5]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax0.plot(ia, '.', label='E = 5 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(45)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([5]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax1.plot(ia, '.', label='E = 5 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(0)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([5]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax2.plot(ia, '.', label='E = 5 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(90)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([10]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax0.plot(ia, '.', label='E = 10 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(45)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([10]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax1.plot(ia, '.', label='E = 10 V/km')
-
-    outputs = model_test_track(block_bearing=np.array([np.deg2rad(0)]), axle_pos_a=[], axle_pos_b=[], ex_uniform=np.array([0]), ey_uniform=np.array([10]), y_trac=1.6)
-    ia = outputs['i_relays_a']
-    ax2.plot(ia, '.', label='E = 10 V/km')
-
-    ax3.plot((0, 5, 7, 12), (0, 0, 0, 0), color='black')
-    ax4.plot((0, 5.5, 6.5, 12), (0, 0, 1, 1), color='black')
-    ax5.plot((0, 6, 6, 12), (0, 0, 1, 1), color='black')
-
-    ax3.set_ylim(-8, 8)
-    ax4.set_ylim(-8, 8)
-    ax5.set_ylim(-8, 8)
-
-    ax0.tick_params(labelbottom=False, which='both', direction='in')
-    ax1.tick_params(labelbottom=False, which='both', direction='in')
-    ax2.tick_params(labelbottom=True, which='both', direction='in')
-    ax0.sharex(ax2)
-    ax1.sharex(ax2)
-    ax3.tick_params(labelleft=False, labelbottom=False, which='both', direction='in')
-    ax4.tick_params(labelleft=False, labelbottom=False, which='both', direction='in')
-    ax5.tick_params(labelleft=False, labelbottom=False, which='both', direction='in')
-    ax3.set_xticks([])
-    ax4.set_xticks([])
-    ax5.set_xticks([])
-    ax3.set_yticks([])
-    ax4.set_yticks([])
-    ax5.set_yticks([])
-
-    ax0.legend(ncols=3, loc='upper center')
-    ax1.legend(ncols=3, loc='upper center')
-    ax2.legend(ncols=3, loc='upper center')
-
-    ax0.axvline(49.5, color='gray', alpha=0.25, linewidth=1)
-    ax1.axvline(49.5, color='gray', alpha=0.25, linewidth=1)
-    ax2.axvline(49.5, color='gray', alpha=0.25, linewidth=1)
-
-    ax1.set_ylabel('Relay current (A)')
-    ax2.set_xlabel('Track circuit block')
-
-    ax0.set_ylim(-1, 1)
-    ax1.set_ylim(-1, 1)
-    ax2.set_ylim(-1, 1)
-
-    plt.show()
-
-
-#block_length_v_leakage()
-#block_length()
-#e_field_dir()
-#signal_rail_leakage()
-#traction_rail_leakage_two()
-#rail_impedance()
-#rail_impedance_currents()
-
-block_length_thresholds()
-#signal_rail_leakage_thresholds()
-#signal_rail_leakage_currents()
-#traction_rail_leakage_all()
-#orientation()
-#orientation_currents()
-#orientation_currents_alt()
